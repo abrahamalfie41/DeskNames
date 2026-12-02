@@ -82,103 +82,35 @@ final class GlobalShortcut {
     deinit { unregister(); if let handlerRef { RemoveEventHandler(handlerRef) } }
 }
 
-enum ShortcutAction: Equatable { case search, createDesktop, switcher }
+// Lets the shortcut coordinator be tested with fake registrations.
+protocol HotKeyRegistrar: AnyObject {
+    var isRegistered: Bool { get }
+    func register(_ spec: ShortcutSpec) -> OSStatus
+    func unregister()
+}
+extension GlobalShortcut: HotKeyRegistrar {}
 
+enum ShortcutAction: CaseIterable { case search, createDesktop, switcher }
+
+// One shortcut's saved combination plus the state the Settings row shows.
 final class ShortcutSettingsState: ObservableObject {
     @Published var shortcut: ShortcutSpec
     @Published var recording = false
     @Published var message: String?
+    let defaultShortcut: ShortcutSpec
     private let preferenceKey: String
-    init(preferenceKey: String = "searchShortcut", defaultShortcut: ShortcutSpec = .standard) {
+    private let defaults: UserDefaults
+    init(preferenceKey: String = "searchShortcut", defaultShortcut: ShortcutSpec = .standard, defaults: UserDefaults = .standard) {
         self.preferenceKey = preferenceKey
-        if let data = UserDefaults.standard.data(forKey: preferenceKey),
+        self.defaultShortcut = defaultShortcut
+        self.defaults = defaults
+        if let data = defaults.data(forKey: preferenceKey),
            let saved = try? JSONDecoder().decode(ShortcutSpec.self, from: data), saved.valid {
             shortcut = saved
         } else { shortcut = defaultShortcut }
     }
     func save(_ spec: ShortcutSpec) {
         shortcut = spec
-        if let data = try? JSONEncoder().encode(spec) { UserDefaults.standard.set(data, forKey: preferenceKey) }
-    }
-}
-
-struct ShortcutSettingsView: View {
-    @ObservedObject var model: ShortcutSettingsState
-    @ObservedObject var creationModel: ShortcutSettingsState
-    @ObservedObject var switcherModel: ShortcutSettingsState
-    @ObservedObject var loginItem: LoginItemSettingsState
-    let record: () -> Void
-    let restoreDefault: () -> Void
-    let recordCreation: () -> Void
-    let restoreCreationDefault: () -> Void
-    let recordSwitcher: () -> Void
-    let restoreSwitcherDefault: () -> Void
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack(spacing: 12) {
-                    Image(systemName: "gearshape.fill").font(.system(size: 24)).foregroundStyle(.blue)
-                        .frame(width: 48, height: 48).background(.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 13))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("DeskNames Settings").font(.system(size: 22, weight: .semibold, design: .rounded))
-                        Text("Startup and keyboard shortcuts.").foregroundStyle(.secondary).font(.callout)
-                    }
-                }
-                Divider()
-                LoginItemSettingView(model: loginItem)
-                Divider()
-                ShortcutSettingRow(model: model, title: "Open search", detail: "Find a desktop by name.",
-                                   defaultShortcut: .standard, otherRecording: creationModel.recording || switcherModel.recording,
-                                   record: record, restoreDefault: restoreDefault)
-                Divider()
-                ShortcutSettingRow(model: creationModel, title: "New desktop", detail: "Choose its name, icon, and color.",
-                                   defaultShortcut: .createDesktop, otherRecording: model.recording || switcherModel.recording,
-                                   record: recordCreation, restoreDefault: restoreCreationDefault)
-                Divider()
-                ShortcutSettingRow(model: switcherModel, title: "Desktop switcher", detail: "Hold modifiers, cycle with Tab or arrows, then release to switch.",
-                                   defaultShortcut: .desktopSwitcher, otherRecording: model.recording || creationModel.recording,
-                                   record: recordSwitcher, restoreDefault: restoreSwitcherDefault)
-
-            }.padding(26)
-        }
-        .frame(width: 440, height: 560)
-        .background(Color(nsColor: .windowBackgroundColor))
-    }
-}
-
-private struct ShortcutSettingRow: View {
-    @ObservedObject var model: ShortcutSettingsState
-    let title: String
-    let detail: String
-    let defaultShortcut: ShortcutSpec
-    let otherRecording: Bool
-    let record: () -> Void
-    let restoreDefault: () -> Void
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(title).font(.system(size: 13, weight: .semibold))
-                    Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button(action: record) {
-                    Text(model.recording ? "Press shortcut…" : model.shortcut.display)
-                        .font(.system(size: 16, weight: .medium, design: .rounded))
-                        .frame(minWidth: 110, minHeight: 26)
-                }
-                .buttonStyle(.bordered).tint(model.recording ? .blue : nil)
-                .disabled(otherRecording)
-                .accessibilityLabel(model.recording ? "Recording shortcut. Escape cancels." : "Change \(title) shortcut, currently \(model.shortcut.display)")
-            }
-            Text(model.recording ? "Press a key with ⌘, ⌥, or ⌃. Press Escape to cancel." : "Click the shortcut to record a new combination.")
-                .font(.system(size: 12)).foregroundStyle(.secondary)
-            if let message = model.message {
-                Label(message, systemImage: "exclamationmark.circle")
-                    .font(.system(size: 12)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-            }
-            Button("Restore Default (\(defaultShortcut.display))", action: restoreDefault)
-                .disabled(model.recording || otherRecording)
-        }
+        if let data = try? JSONEncoder().encode(spec) { defaults.set(data, forKey: preferenceKey) }
     }
 }

@@ -1,65 +1,88 @@
 # DeskNames
 
-A native macOS menu bar app for naming, finding, switching, and managing desktops.
+[![CI](https://github.com/abrahamalfie41/DeskNames/actions/workflows/ci.yml/badge.svg)](https://github.com/abrahamalfie41/DeskNames/actions/workflows/ci.yml)
+
+**Name your Mac's desktops and jump between them.** macOS only calls them "Desktop 1, 2, 3…". DeskNames is a small native menu bar app that lets you call them *Work*, *Study*, or *Music*, and get to any of them in a keystroke.
+
+<!--
+  Screenshots: add images to docs/media/ and uncomment these lines.
+  ![The DeskNames panel](docs/media/panel.png)
+  ![Searching desktops with ⌘0](docs/media/search.png)
+  ![The ⌥Tab desktop switcher](docs/media/switcher.gif)
+-->
 
 ## Features
 
-- Name desktops and personalize them with icons and colors.
-- See the current desktop in the menu bar and jump directly to another one.
-- Search desktops by name with **⌘0**.
-- Cycle through recent desktops with **⌥Tab**, using arrows or the mouse.
-- Create a desktop with **⇧⌘0** and choose its name, icon, and color.
-- Customize shortcuts and enable **Open at Login** in Settings.
+- **Names, icons, and colours** for every desktop, shown in the menu bar.
+- **Jump straight to any desktop** from the panel, with macOS's own slide animation.
+- **Search** desktops by name with **⌘0**.
+- **⌥Tab desktop switcher**: hold ⌥ and press Tab to cycle through recent desktops, like ⌘Tab for apps.
+- **Create a desktop** with **⇧⌘0** and name it right away. Remove desktops from the panel.
+- **Desktop name on switch**: a brief overlay shows where you've landed.
+- Customisable shortcuts and **Open at Login**.
 
-## Installation
+No network access, no third-party code, and no need to turn off System Integrity Protection.
 
-Requires an **Apple Silicon Mac (M1 or later)** running **macOS 13 or later**.
+## Install
 
-**[Download DeskNames.dmg](https://github.com/abrahamalfie41/DeskNames/releases/latest/download/DeskNames.dmg)**
+Requires **macOS 13 or later**, on Apple Silicon or Intel.
 
-> **First launch — macOS security warning:** DeskNames is locally signed and is not Apple-notarized. If macOS says Apple could not verify it, click **Done** rather than **Move to Trash**. After moving the app to Applications and trying to open it, go to **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway**, and confirm **Open**. Only do this if you trust the download. This adds an exception for DeskNames; you do not need to disable Gatekeeper. [Apple’s instructions](https://support.apple.com/en-us/102445).
+1. **[Download DeskNames.dmg](https://github.com/abrahamalfie41/DeskNames/releases/latest/download/DeskNames.dmg)**, open it, and drag **DeskNames** to **Applications**.
+2. Open DeskNames. Its name and icon appear in the menu bar.
+3. Allow it under **System Settings → Privacy & Security → Accessibility**. DeskNames needs this to press the desktop-switching shortcuts for you.
 
-1. Open the downloaded disk image.
-2. Drag **DeskNames** onto **Applications** in the installer window.
-3. Launch **DeskNames** from Applications. Its desktop name and icon appear in the menu bar.
-4. Open **System Settings → Privacy & Security → Accessibility** and enable **DeskNames**. If it is missing, click **+** and choose DeskNames from Applications. Quit and reopen the app if access does not take effect immediately.
+> **"Apple could not verify DeskNames"**: the app isn't notarized by Apple. Click **Done** (not *Move to Trash*), then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. Only do this if you trust the download. [Apple's instructions](https://support.apple.com/en-us/102445).
 
-No build tools or terminal commands are needed. Download **DeskNames.dmg** to install the app.
+If a jump doesn't work, open **System Settings → Keyboard → Keyboard Shortcuts → Mission Control** and make sure **Switch to Desktop N** has a key assigned. The shortcuts can stay switched off; DeskNames turns one on briefly when it needs it.
 
-### Desktop switching setup
+## Using it
 
-If a direct jump fails, check **System Settings → Keyboard → Keyboard Shortcuts → Mission Control** and assign a shortcut to the relevant **Switch to Desktop N** action. DeskNames respects custom assignments and temporarily enables a disabled shortcut only while sending the jump.
-
-## Quick start
-
-| Action | Default control |
+| To… | Do this |
 | --- | --- |
-| Open the desktop panel | Click DeskNames in the menu bar |
-| Search desktops | **⌘0**, type a name, then Return |
-| Cycle recent desktops | Hold **⌥**, press **Tab**, release **⌥** to switch |
-| Navigate the switcher | Tab / Shift–Tab, arrows, or mouse |
+| Open the panel | Click DeskNames in the menu bar |
+| Rename or restyle a desktop | Click its pencil in the panel |
+| Search desktops | **⌘0**, type, then Return |
+| Cycle recent desktops | Hold **⌥**, press **Tab** (add Shift to go back), release **⌥** |
 | Create a desktop | **⇧⌘0** |
-| Edit a desktop | Click its pencil in the panel |
-| Configure shortcuts or startup | **⋯ → Settings** |
-| Read setup instructions | **⋯ → DeskNames Help** |
+| Remove a desktop | Right-click it in the panel |
+| Change shortcuts, Open at Login, or the switch overlay | **⋯ → Settings** |
 
-## Compatibility
+## How it works
 
-Direct switching supports regular desktops 1–16. Full-screen app Spaces remain managed through Mission Control.
+macOS has no public API for desktops (Apple calls them *Spaces*), so DeskNames works with what macOS itself provides:
 
-DeskNames uses private macOS APIs to read Spaces and configured desktop shortcuts. macOS updates may affect compatibility. On multiple displays, keep the pointer on the display you want to switch.
+- **Jumping** uses macOS's built-in "Switch to Desktop N" keyboard shortcuts. DeskNames reads which key you've assigned, presses it once, and restores the shortcut's on/off setting afterwards. That gives a single native animation and needs no system modifications.
+- **Reading the desktop list** uses private SkyLight functions, loaded at runtime so a macOS change shows an error instead of crashing the app.
+- **Names are tied to each desktop's permanent ID**, not its position, so reordering desktops keeps the right names.
+- **Adding and removing desktops** presses Mission Control's own **+** and **×** buttons through the Accessibility API. DeskNames re-checks the desktop list before acting and confirms the change afterwards.
 
-See the [project documentation](docs/DEVELOPMENT.md) for implementation details and verification commands.
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Repository layout
+## Limitations
+
+- Direct jumps work for regular desktops 1–16. Full-screen apps are listed but are reached through Mission Control.
+- With several displays, keep the pointer on the display you want to switch.
+- Private macOS APIs may change in a future macOS release.
+
+## Development
+
+```bash
+tools/run_tests.sh        # run the tests (or: swift test)
+tools/build_app.sh        # build dist/DeskNames.app (universal)
+dist/DeskNames.app/Contents/MacOS/DeskNames --diagnose   # print detected desktops
+```
+
+Every push runs the tests on GitHub Actions. Releases are built, tested, and packaged as a DMG by the **Package macOS release** workflow. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ```text
-Sources/DeskNames/       App code and feature checks
-Resources/              App icon source
-Package.swift           Swift package definition
-tools/                  Release packaging tools
-.github/workflows/      Automated build and DMG release
-docs/                   Development documentation
-dist/                   Generated app and installers (ignored by Git)
-work/                   Local caches and temporary files (ignored by Git)
+Sources/DeskNames/
+  App/        AppDelegate: menu bar item, windows, and wiring
+  Spaces/     reading, switching, adding, and removing desktops
+  Shortcuts/  global keyboard shortcuts
+  Storage/    saved names and looks
+  Models/     shared data types
+  UI/         SwiftUI views and floating panels
+  Support/    small helpers
+Tests/DeskNamesTests/   Swift Testing suite
+tools/                  build, test, and DMG packaging scripts
 ```

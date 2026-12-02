@@ -103,7 +103,7 @@ final class DesktopSwitcherController {
 
     func invoke(reverse: Bool = false) {
         guard let app, !app.switching, !app.managingSpaces,
-              app.recordingShortcut == nil, NSApp.modalWindow == nil else { return }
+              app.shortcuts.recording == nil, NSApp.modalWindow == nil else { return }
         if let session { session.move(reverse ? -1 : 1); return }
         app.popover.performClose(nil)
         app.hideSearch()
@@ -113,7 +113,7 @@ final class DesktopSwitcherController {
         guard !rows.isEmpty else { return }
         let session = DesktopSwitcherSession(rows: rows, reverse: reverse, pointer: NSEvent.mouseLocation)
         self.session = session
-        let spec = app.switcherShortcutSettings.shortcut
+        let spec = app.shortcuts.state(for: .switcher).shortcut
         // Shift reverses cycling; releasing the primary modifiers commits.
         heldModifiers = []
         if spec.modifiers & UInt32(cmdKey) != 0 { heldModifiers.insert(.maskCommand) }

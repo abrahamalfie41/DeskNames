@@ -17,7 +17,7 @@ final class DesktopCreationSession: ObservableObject {
     @Published var busy = false
     @Published var error: String?
     init(displayIdentifier: String) { self.displayIdentifier = displayIdentifier }
-    var normalizedName: String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)) }
+    var normalizedName: String { DesktopStore.normalizedName(name) }
     var canSubmit: Bool { !busy && !normalizedName.isEmpty }
 }
 
@@ -72,7 +72,7 @@ struct NewDesktopView: View {
 
 extension AppDelegate {
     func openNewDesktopWindow() {
-        guard !switching, !managingSpaces, recordingShortcut == nil, NSApp.modalWindow == nil else { return }
+        guard !switching, !managingSpaces, shortcuts.recording == nil, NSApp.modalWindow == nil else { return }
         popover.performClose(nil)
         hideSearch()
         if newDesktopWindow?.isVisible == true {
@@ -83,7 +83,7 @@ extension AppDelegate {
         guard let snapshot = reader.snapshot() else {
             show("Desktop unavailable", "Please try again after reopening DeskNames."); return
         }
-        guard snapshot.desktops.filter({ !$0.fullscreen }).count < 16 else {
+        guard SpaceManagementPolicy.canAdd(to: snapshot.desktops) else {
             show("Desktop limit reached", "This display already has 16 regular desktops."); return
         }
         let session = DesktopCreationSession(displayIdentifier: snapshot.displayIdentifier)
@@ -123,6 +123,7 @@ extension AppDelegate {
         window.dismiss = { [weak self] in self?.hideNewDesktopPopup() }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        updatePolling()
     }
 
     func hideNewDesktopPopup() {
@@ -130,6 +131,7 @@ extension AppDelegate {
         newDesktopWindow?.dismiss = nil
         newDesktopWindow?.orderOut(nil)
         creationSession = nil
+        updatePolling()
     }
 
     func createDesktopFromForm() {

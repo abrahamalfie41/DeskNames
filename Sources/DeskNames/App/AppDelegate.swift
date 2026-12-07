@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = DesktopStore()
     lazy var directSwitcher = DirectDesktopSwitcher(reader: reader)
     lazy var spaceManager = SpaceManager(reader: reader)
+    lazy var windowsReader = WindowsReader(reader: reader)
     lazy var desktopSwitcher = DesktopSwitcherController(app: self)
 
     let searchHotKey = GlobalShortcut(identifier: 1)
@@ -51,10 +52,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var managingSpaces = false
     var statusAppearance: DesktopAppearance?
     var didRequestAccessibility = false
+    /// True while the panel is open, so window lists are only read when they're visible.
+    var showsApps = false
     private var refreshTimer: Timer?
+    /// Keeps macOS from putting DeskNames into App Nap, which delays the desktop-switch
+    /// notification and timers for apps without visible windows, so the HUD would show late or not at all.
+    private var noNapActivity: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        noNapActivity = ProcessInfo.processInfo.beginActivity(
+            options: .userInitiatedAllowingIdleSystemSleep,
+            reason: "React to desktop switches immediately")
         status.button?.imagePosition = .imageLeading
         status.button?.font = .systemFont(ofSize: 12, weight: .medium)
         status.button?.target = self
@@ -115,10 +124,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let interval: TimeInterval = anyWindowVisible ? 1 : 5
         guard refreshTimer?.timeInterval != interval else { return }
         refreshTimer?.invalidate()
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in self?.refresh() }
-        refreshTimer?.tolerance = interval / 4
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.refresh() }
+        timer.tolerance = interval / 4
+        // Common modes keep it running while a menu or alert is open, too.
+        RunLoop.main.add(timer, forMode: .common)
+        refreshTimer = timer
     }
-    @objc func spacesMayHaveChanged() { refresh() }
+    @objc func spacesMayHaveChanged(_ notification: Notification) {
+        Log.spaces.debug("Notification: \(notification.name.rawValue, privacy: .public)")
+        refresh()
+    }
 
     func refresh() {
         panelState.switching = switching || managingSpaces
@@ -142,22 +157,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let current = currentDesktop.map(store.title) ?? "DeskNames"
         updateStatusItem(title: current, desktop: currentDesktop)
 
-        if SwitchHUDPolicy.shouldShow(previousActive: previousActive, previousDisplay: previousDisplay,
-                                      current: currentDesktop, display: snapshot.displayIdentifier,
-                                      enabled: hudSettings.enabled, busy: managingSpaces),
-           let currentDesktop {
-            hud.show(title: current, appearance: store.appearance(for: currentDesktop), on: snapshot.displayID)
+        if active != previousActive {
+            let showHUD = SwitchHUDPolicy.shouldShow(previousActive: previousActive, previousDisplay: previousDisplay,
+                                                     current: currentDesktop, display: snapshot.displayIdentifier,
+                                                     enabled: hudSettings.enabled, busy: managingSpaces)
+            Log.spaces.info("Active Space \(previousActive) → \(self.active) on \(snapshot.displayIdentifier, privacy: .public); HUD: \(showHUD)")
+            if showHUD, let currentDesktop {
+                hud.show(title: current, appearance: store.appearance(for: currentDesktop), on: snapshot.displayID)
+            }
         }
 
+        let placement = showsApps ? windowsReader.placement() : AppPlacement()
         let rows = desktops.map { desktop in
-            DesktopPanelRow(id: desktop.id, key: desktop.key, title: store.title(for: desktop),
-                            customName: store.customName(for: desktop.key),
-                            subtitle: desktop.fullscreen ? "Full-screen app" : "Desktop \(desktop.number)",
-                            current: desktop.id == active, appearance: store.appearance(for: desktop),
-                            switchable: desktop.shortcutNumber.map { DirectDesktopSwitcher.hotKeyID(for: $0) != nil } ?? false,
-                            removable: SpaceManagementPolicy.canRemove(desktop.id, from: desktops))
+            let apps = placement.bySpace[desktop.id] ?? []
+            // An unnamed full-screen Space is named after its app, e.g. "Keynote".
+            let title = desktop.fullscreen && store.names[desktop.key] == nil
+                ? (apps.first?.name ?? store.title(for: desktop)) : store.title(for: desktop)
+            return DesktopPanelRow(id: desktop.id, key: desktop.key, title: title,
+                                   customName: store.customName(for: desktop.key),
+                                   subtitle: desktop.fullscreen ? "Full-screen app" : "Desktop \(desktop.number)",
+                                   current: desktop.id == active, appearance: store.appearance(for: desktop),
+                                   switchable: desktop.shortcutNumber.map { DirectDesktopSwitcher.hotKeyID(for: $0) != nil } ?? false,
+                                   removable: SpaceManagementPolicy.canRemove(desktop.id, from: desktops),
+                                   apps: apps, fullscreen: desktop.fullscreen)
         }
         if panelState.rows != rows { panelState.rows = rows }
+        if panelState.sharedApps != placement.onAllDesktops { panelState.sharedApps = placement.onAllDesktops }
         panelState.canAdd = !managingSpaces && !switching && SpaceManagementPolicy.canAdd(to: desktops)
     }
     private func updateStatusItem(title: String, desktop: Desktop?) {
@@ -182,6 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Menu bar panel
     @objc func togglePanel() {
         if popover.isShown { popover.performClose(nil); return }
+        showsApps = true
         refresh()
         guard let button = status.button else { return }
         NSApp.activate(ignoringOtherApps: true)
@@ -263,5 +289,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate: NSPopoverDelegate {
-    func popoverDidClose(_ notification: Notification) { updatePolling() }
+    func popoverDidClose(_ notification: Notification) {
+        showsApps = false
+        updatePolling()
+    }
 }

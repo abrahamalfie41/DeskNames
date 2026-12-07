@@ -61,8 +61,14 @@ final class SwitchHUD {
         let frame = screen?.frame ?? .zero
         panel.setFrame(NSRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2,
                               width: size.width, height: size.height), display: true)
-        panel.alphaValue = 1
+        // Set through the animator so it replaces a fade-out that's still running from
+        // the previous switch; a plain `alphaValue = 1` would let that fade finish at 0.
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0
+            panel.animator().alphaValue = 1
+        }
         panel.orderFrontRegardless()
+        Log.hud.debug("Shown on display \(displayID) at \(Int(panel.frame.minX)),\(Int(panel.frame.minY)) size \(Int(size.width))×\(Int(size.height))")
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
                              userInfo: [.announcement: title, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
 

@@ -3,14 +3,20 @@
 ## 0.4.0 (unreleased)
 
 ### Added
+- The panel shows the apps open on each desktop, and apps assigned to all desktops in a separate "On all desktops" section. Unnamed full-screen Spaces are named after their app.
 - A short overlay showing the desktop's icon and name after every switch. It can be turned off in Settings.
 - Intel Mac support (universal build).
+- A new app icon: a screen showing three desktops, with a name tag. It's drawn in code (`tools/draw_icon.swift`), so it's crisp at every size.
 
 ### Changed
 - New bundle identifier `io.github.abrahamalfie41.DeskNames`. Desktop names and shortcuts carry over automatically, but macOS asks for **Accessibility** access again, and **Open at Login** must be re-enabled.
 - DeskNames checks for desktop changes less often in the background (every 5 seconds instead of every second), and still every second while its windows are open.
 
+### Fixed
+- The desktop-name overlay could stop appearing after DeskNames had been running for a while, because macOS's App Nap delayed the desktop-switch notification. DeskNames now opts out of App Nap, and a switch made while the overlay is fading out no longer hides the new overlay.
+
 ### Developer
+- Diagnostic messages in the macOS log: `log stream --predicate 'subsystem == "io.github.abrahamalfie41.DeskNames"'`.
 - A Swift Testing suite (`swift test` or `tools/run_tests.sh`) replaces the `--check-features` and `--check-routing` flags.
 - CI runs on every push and pull request.
 - Code split into `App/`, `Spaces/`, `Shortcuts/`, `Storage/`, `UI/`, and `Support/`, with `DesktopStore`, `ShortcutCoordinator`, and a shared `Poll` helper taken out of `AppDelegate`.

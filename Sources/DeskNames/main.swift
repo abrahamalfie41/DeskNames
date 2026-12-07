@@ -8,6 +8,12 @@ if CommandLine.arguments.contains("--diagnose") {
         for desktop in result.desktops {
             print("\(desktop.id) | \(desktop.key) | desktop \(desktop.number) | fullscreen \(desktop.fullscreen)")
         }
+        let placement = WindowsReader(reader: SpacesReader()).placement()
+        for desktop in result.desktops {
+            let apps = placement.bySpace[desktop.id]?.map(\.name) ?? []
+            print("Apps on \(desktop.id): \(apps.joined(separator: ", "))")
+        }
+        print("On all desktops: \(placement.onAllDesktops.map(\.name).joined(separator: ", "))")
     } else {
         fputs("Unable to read Spaces. Run outside a restricted shell in a logged-in macOS desktop session; macOS API compatibility may also affect access.\n", stderr)
         exit(1)

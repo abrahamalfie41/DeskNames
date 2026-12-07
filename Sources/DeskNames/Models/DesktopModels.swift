@@ -65,6 +65,10 @@ struct DesktopPanelRow: Identifiable, Equatable {
     let appearance: DesktopAppearance
     let switchable: Bool
     let removable: Bool
+    /// Apps with windows on this desktop, most recently used first. Only filled in
+    /// while the panel is open, since reading windows is extra work.
+    var apps: [DesktopApp] = []
+    var fullscreen: Bool = false
 }
 
 final class DesktopPanelState: ObservableObject {
@@ -72,6 +76,8 @@ final class DesktopPanelState: ObservableObject {
     @Published var switching = false
     @Published var error: String?
     @Published var canAdd = true
+    /// Apps set to appear on every desktop (Dock → Options → Assign To → All Desktops).
+    @Published var sharedApps: [DesktopApp] = []
     @Published var shortcutLabel = "⌘0"
     @Published var creationShortcutLabel = "⇧⌘0"
 }

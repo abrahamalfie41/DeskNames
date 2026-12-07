@@ -21,15 +21,26 @@ private struct DesktopRowView: View {
     let select: () -> Void
     let edit: () -> Void
     @State private var hovering = false
+    private var secondLine: String {
+        let subtitle = row.subtitle == row.title ? "" : row.subtitle
+        if row.apps.isEmpty && !row.fullscreen {
+            return subtitle.isEmpty ? "No open windows" : subtitle + " · No open windows"
+        }
+        return subtitle
+    }
     var body: some View {
         HStack(spacing: 0) {
             Button(action: select) {
                 HStack(spacing: 11) {
                     DesktopBadge(appearance: row.appearance)
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        // The name gets the whole first line; "Desktop N" moves beside the apps.
                         Text(row.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                             .foregroundStyle(.primary)
-                        Text(row.subtitle).font(.system(size: 11)).foregroundStyle(.secondary)
+                        HStack(spacing: 7) {
+                            if !row.apps.isEmpty { AppIconStrip(apps: row.apps, limit: 5) }
+                            Text(secondLine).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                        }
                     }
                     Spacer(minLength: 4)
                     if row.current {
@@ -44,7 +55,7 @@ private struct DesktopRowView: View {
             }
             .buttonStyle(.plain)
             .disabled(busy)
-            .accessibilityLabel("\(row.title), \(row.subtitle)\(row.current ? ", current desktop" : "")")
+            .accessibilityLabel("\(row.title), \(row.subtitle)\(row.current ? ", current desktop" : "")\(row.apps.isEmpty ? "" : ", apps: " + row.apps.map(\.name).joined(separator: ", "))")
             .help(row.current ? "You’re here" : "Jump to \(row.title)")
             Button(action: edit) {
                 Image(systemName: "pencil").font(.system(size: 12, weight: .medium))
@@ -66,6 +77,67 @@ private struct DesktopRowView: View {
         .onHover { hovering = $0 }
         .deskAnimation(value: hovering)
         .deskAnimation(value: row.current)
+    }
+}
+
+// Small app icons for the apps on a desktop, with "+N" when there are more.
+struct AppIconStrip: View {
+    let apps: [DesktopApp]
+    var limit: Int = 5
+    var size: CGFloat = 18
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(apps.prefix(limit)) { app in
+                AppIcon(app: app, size: size)
+            }
+            if apps.count > limit {
+                Text("+\(apps.count - limit)")
+                    .font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary)
+                    .padding(.horizontal, 5).frame(height: size)
+                    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 5))
+                    .help(apps.dropFirst(limit).map(\.name).joined(separator: ", "))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+struct AppIcon: View {
+    let app: DesktopApp
+    var size: CGFloat = 18
+    var body: some View {
+        Group {
+            if let icon = NSRunningApplication(processIdentifier: app.pid)?.icon {
+                Image(nsImage: icon).resizable().interpolation(.high)
+            } else {
+                Image(systemName: "app.dashed").resizable().foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: size, height: size)
+        .help(app.name)
+    }
+}
+
+// Apps assigned to every desktop, shown once instead of on every row.
+private struct SharedAppsView: View {
+    let apps: [DesktopApp]
+    var body: some View {
+        HStack(spacing: 11) {
+            Image(systemName: "square.on.square")
+                .font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
+                .frame(width: 36, height: 36)
+                .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 5) {
+                Text("On all desktops").font(.system(size: 13, weight: .semibold))
+                AppIconStrip(apps: apps, limit: 7)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .background(Color.primary.opacity(0.03), in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("On all desktops: \(apps.map(\.name).joined(separator: ", "))")
+        .help("Apps set to appear on every desktop. Change this by right-clicking the app in the Dock → Options → Assign To.")
     }
 }
 
@@ -159,7 +231,10 @@ struct DesktopPanelView: View {
                                 }
                             }
                         }
-                        .frame(height: min(CGFloat(model.rows.count) * 60, 420))
+                        .frame(height: min(CGFloat(model.rows.count) * 64, 520))
+                        if !model.sharedApps.isEmpty {
+                            SharedAppsView(apps: model.sharedApps)
+                        }
                     }
                     Divider().padding(.horizontal, 4)
                     HStack(spacing: 6) {

@@ -14,6 +14,7 @@
 ## Features
 
 - **Names, icons, and colours** for every desktop, shown in the menu bar.
+- **See what's open where**: the panel shows the apps on each desktop, plus apps set to appear on all desktops.
 - **Jump straight to any desktop** from the panel, with macOS's own slide animation.
 - **Search** desktops by name with **⌘0**.
 - **⌥Tab desktop switcher**: hold ⌥ and press Tab to cycle through recent desktops, like ⌘Tab for apps.
@@ -54,6 +55,7 @@ macOS has no public API for desktops (Apple calls them *Spaces*), so DeskNames w
 - **Jumping** uses macOS's built-in "Switch to Desktop N" keyboard shortcuts. DeskNames reads which key you've assigned, presses it once, and restores the shortcut's on/off setting afterwards. That gives a single native animation and needs no system modifications.
 - **Reading the desktop list** uses private SkyLight functions, loaded at runtime so a macOS change shows an error instead of crashing the app.
 - **Names are tied to each desktop's permanent ID**, not its position, so reordering desktops keeps the right names.
+- **Apps per desktop** come from the public window list, plus a private SkyLight function that says which desktop each window is on. A window that's on every desktop belongs to an app set to **Assign To → All Desktops**. Windows are only read while the panel is open.
 - **Adding and removing desktops** presses Mission Control's own **+** and **×** buttons through the Accessibility API. DeskNames re-checks the desktop list before acting and confirms the change afterwards.
 
 More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

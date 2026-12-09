@@ -50,7 +50,12 @@ final class SwitchHUD {
     var visibleDuration: TimeInterval = 0.9
 
     func show(title: String, appearance: DesktopAppearance, on displayID: CGDirectDisplayID) {
-        let panel = self.panel ?? makePanel()
+        // Use a new window for every switch. A single long-lived window stopped being shown
+        // on the active desktop after DeskNames had run for days (macOS reported it as off
+        // screen even though it was ordered front), so the overlay silently disappeared.
+        // A fresh window also means an older one's fade-out can't hide this one.
+        self.panel?.orderOut(nil)
+        let panel = makePanel()
         self.panel = panel
         let host = NSHostingView(rootView: SwitchHUDView(title: title, appearance: appearance))
         panel.contentView = host
@@ -61,14 +66,13 @@ final class SwitchHUD {
         let frame = screen?.frame ?? .zero
         panel.setFrame(NSRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2,
                               width: size.width, height: size.height), display: true)
-        // Set through the animator so it replaces a fade-out that's still running from
-        // the previous switch; a plain `alphaValue = 1` would let that fade finish at 0.
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0
-            panel.animator().alphaValue = 1
-        }
+        panel.alphaValue = 1
         panel.orderFrontRegardless()
         Log.hud.debug("Shown on display \(displayID) at \(Int(panel.frame.minX)),\(Int(panel.frame.minY)) size \(Int(size.width))×\(Int(size.height))")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak panel] in
+            guard let panel else { return }
+            Log.hud.debug("After 0.2 s: on active desktop \(panel.isOnActiveSpace), visible \(panel.occlusionState.contains(.visible))")
+        }
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
                              userInfo: [.announcement: title, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
 
@@ -99,6 +103,7 @@ final class SwitchHUD {
         panel.level = .statusBar
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
+        panel.animationBehavior = .none
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         return panel
     }

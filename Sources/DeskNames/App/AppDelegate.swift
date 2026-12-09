@@ -55,8 +55,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// True while the panel is open, so window lists are only read when they're visible.
     var showsApps = false
     private var refreshTimer: Timer?
-    /// Keeps macOS from putting DeskNames into App Nap, which delays the desktop-switch
-    /// notification and timers for apps without visible windows, so the HUD would show late or not at all.
+    /// A precaution: keeps macOS from putting DeskNames into App Nap, which can delay
+    /// notifications and timers for apps without visible windows, so the HUD could show late.
+    /// It doesn't stop the Mac from sleeping, and DeskNames stays idle between switches.
     private var noNapActivity: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {

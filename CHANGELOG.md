@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.1
+
+### Fixed
+- The desktop-name overlay stopped appearing after DeskNames had been running for a few days. The app reused one overlay window, and after a while macOS stopped showing that window on the active desktop. DeskNames now creates a fresh overlay for every switch. This replaces the App Nap explanation given in 0.4.0, which turned out not to be the cause; the App Nap opt-out stays as a precaution.
+
+### Developer
+- The log now records, 0.2 s after each switch, whether the overlay is actually on the active desktop and visible.
+
+## 0.4.0
 
 ### Added
 - The panel shows the apps open on each desktop, and apps assigned to all desktops in a separate "On all desktops" section. Unnamed full-screen Spaces are named after their app.

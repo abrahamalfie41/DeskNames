@@ -6,7 +6,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v0.4.0
+        default: v0.4.1
       publish_release:
         description: Publish a new GitHub release after verification
         type: boolean

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+### Fixed
+- In the search list, hovering over a row with the mouse no longer scrolls the list, only arrow keys and typing scroll it now.
+
 ## 0.4.1
 
 ### Fixed

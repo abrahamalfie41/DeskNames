@@ -7,7 +7,7 @@
 <!--
   Screenshots: add images to docs/media/ and uncomment these lines.
   ![The DeskNames panel](docs/media/panel.png)
-  ![Searching desktops with ⌘0](docs/media/search.png)
+  ![Searching desktops with ⌥Space](docs/media/search.png)
   ![The ⌥Tab desktop switcher](docs/media/switcher.gif)
 -->
 
@@ -16,9 +16,9 @@
 - **Names, icons, and colours** for every desktop, shown in the menu bar.
 - **See what's open where**: the panel shows the apps on each desktop, plus apps set to appear on all desktops.
 - **Jump straight to any desktop** from the panel, with macOS's own slide animation.
-- **Search** desktops by name with **⌘0**.
+- **Search** desktops by name with **⌥Space**.
 - **⌥Tab desktop switcher**: hold ⌥ and press Tab to cycle through recent desktops, like ⌘Tab for apps.
-- **Create a desktop** with **⇧⌘0** and name it right away. Remove desktops from the panel.
+- **Create a desktop** with **⌥⇧Space** and name it right away. Remove desktops from the panel.
 - **Desktop name on switch**: a brief overlay shows where you've landed.
 - Customisable shortcuts and **Open at Login**.
 
@@ -42,9 +42,9 @@ If a jump doesn't work, open **System Settings → Keyboard → Keyboard Shortcu
 | --- | --- |
 | Open the panel | Click DeskNames in the menu bar |
 | Rename or restyle a desktop | Click its pencil in the panel |
-| Search desktops | **⌘0**, type, then Return |
+| Search desktops | **⌥Space**, type, then Return |
 | Cycle recent desktops | Hold **⌥**, press **Tab** (add Shift to go back), release **⌥** |
-| Create a desktop | **⇧⌘0** |
+| Create a desktop | **⌥⇧Space** |
 | Remove a desktop | Right-click it in the panel |
 | Change shortcuts, Open at Login, or the switch overlay | **⋯ → Settings** |
 

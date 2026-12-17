@@ -17,8 +17,8 @@ final class FakeRegistrar: HotKeyRegistrar {
 
 @Suite struct ShortcutSpecTests {
     @Test func defaults() {
-        #expect(ShortcutSpec.standard.valid && ShortcutSpec.standard.display == "⌘0")
-        #expect(ShortcutSpec.createDesktop.valid && ShortcutSpec.createDesktop.display == "⇧⌘0")
+        #expect(ShortcutSpec.standard.valid && ShortcutSpec.standard.display == "⌥Space")
+        #expect(ShortcutSpec.createDesktop.valid && ShortcutSpec.createDesktop.display == "⌥⇧Space")
         #expect(ShortcutSpec.desktopSwitcher.display == "⌥Tab")
         #expect(!ShortcutSpec.createDesktop.hasSameBinding(as: .standard))
     }

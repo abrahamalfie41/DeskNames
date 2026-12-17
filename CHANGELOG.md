@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- New default shortcuts: ⌥Space opens search (was ⌘0) and ⌥⇧Space creates a desktop (was ⇧⌘0). Shortcuts you set yourself in Settings are kept.
+
 ## 0.4.2
 
 ### Fixed

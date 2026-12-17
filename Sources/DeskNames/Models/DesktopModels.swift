@@ -78,7 +78,7 @@ final class DesktopPanelState: ObservableObject {
     @Published var canAdd = true
     /// Apps set to appear on every desktop (Dock → Options → Assign To → All Desktops).
     @Published var sharedApps: [DesktopApp] = []
-    @Published var shortcutLabel = "⌘0"
-    @Published var creationShortcutLabel = "⇧⌘0"
+    @Published var shortcutLabel = "⌥Space"
+    @Published var creationShortcutLabel = "⌥⇧Space"
 }
 

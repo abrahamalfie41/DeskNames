@@ -6,8 +6,8 @@ struct ShortcutSpec: Codable, Equatable {
     let keyCode: UInt32
     let modifiers: UInt32
     let keyLabel: String
-    static let standard = ShortcutSpec(keyCode: 29, modifiers: UInt32(cmdKey), keyLabel: "0")
-    static let createDesktop = ShortcutSpec(keyCode: 29, modifiers: UInt32(cmdKey | shiftKey), keyLabel: "0")
+    static let standard = ShortcutSpec(keyCode: 49, modifiers: UInt32(optionKey), keyLabel: "Space")
+    static let createDesktop = ShortcutSpec(keyCode: 49, modifiers: UInt32(optionKey | shiftKey), keyLabel: "Space")
     static let desktopSwitcher = ShortcutSpec(keyCode: 48, modifiers: UInt32(optionKey), keyLabel: "Tab")
     var reversed: ShortcutSpec { ShortcutSpec(keyCode: keyCode, modifiers: modifiers ^ UInt32(shiftKey), keyLabel: keyLabel) }
     func hasSameBinding(as other: ShortcutSpec) -> Bool { keyCode == other.keyCode && modifiers == other.modifiers }

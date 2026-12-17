@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 extension AppDelegate: NSWindowDelegate {
-    // MARK: Search (⌘0)
+    // MARK: Search (⌥Space)
     func toggleSearch() {
         if searchWindow?.isVisible == true { hideSearch(); return }
         guard !switching, !managingSpaces, shortcuts.recording == nil else { return }

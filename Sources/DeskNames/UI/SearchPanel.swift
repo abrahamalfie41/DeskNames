@@ -26,14 +26,18 @@ enum DesktopSearch {
 }
 
 final class SearchSession: ObservableObject {
-    @Published var query = "" { didSet { if query != oldValue { selection = 0 } } }
+    @Published var query = "" { didSet { if query != oldValue { selection = 0; keyboardMoves += 1 } } }
     @Published var selection = 0
+    /// Bumped only by keyboard or typing, so hovering never scrolls the list
+    /// (scrolling under a resting pointer would hover the next row, and loop).
+    @Published private(set) var keyboardMoves = 0
     private var keyboardPointerLocation: NSPoint?
 
     func navigate(by delta: Int, count: Int, pointer: NSPoint) {
         // Scrolling can generate hover callbacks beneath a stationary pointer.
         keyboardPointerLocation = pointer
         selection = DesktopSearch.movedIndex(selection, by: delta, count: count)
+        keyboardMoves += 1
     }
 
     func hover(index: Int, pointer: NSPoint) {
@@ -110,8 +114,9 @@ struct SearchPanelView: View {
                         }.padding(10)
                     }
                     .frame(height: 330)
-                    .onChange(of: session.selection) { index in
-                        if results.indices.contains(index) { proxy.scrollTo(results[index].id, anchor: .center) }
+                    .onChange(of: session.keyboardMoves) { _ in
+                        // No anchor: scroll just enough to bring the row into view.
+                        if results.indices.contains(session.selection) { proxy.scrollTo(results[session.selection].id) }
                     }
                 }
             }

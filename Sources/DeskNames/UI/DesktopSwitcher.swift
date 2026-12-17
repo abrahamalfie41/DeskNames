@@ -23,6 +23,8 @@ struct DesktopRecency {
 final class DesktopSwitcherSession: ObservableObject {
     let rows: [DesktopPanelRow]
     @Published var selection: Int
+    /// Bumped only by keyboard moves, so hovering never scrolls the strip.
+    @Published private(set) var keyboardMoves = 0
     private var keyboardPointer: NSPoint?
     init(rows: [DesktopPanelRow], reverse: Bool, pointer: NSPoint = .zero) {
         self.rows = rows
@@ -33,6 +35,7 @@ final class DesktopSwitcherSession: ObservableObject {
         guard !rows.isEmpty else { return }
         keyboardPointer = pointer
         selection = ((selection + delta) % rows.count + rows.count) % rows.count
+        keyboardMoves += 1
     }
     func hover(_ index: Int, pointer: NSPoint = NSEvent.mouseLocation) {
         guard rows.indices.contains(index), keyboardPointer != pointer else { return }
@@ -75,7 +78,7 @@ struct DesktopSwitcherView: View {
                     }.padding(4)
                 }
                 .onAppear { scroll(proxy) }
-                .onChange(of: session.selection) { _ in scroll(proxy) }
+                .onChange(of: session.keyboardMoves) { _ in scroll(proxy) }
             }
             Text("Tab / ⇧Tab or arrows to navigate · Release modifiers to switch · Esc to cancel")
                 .font(.system(size: 11)).foregroundStyle(.secondary)
@@ -86,7 +89,7 @@ struct DesktopSwitcherView: View {
     }
     private func scroll(_ proxy: ScrollViewProxy) {
         if session.rows.indices.contains(session.selection) {
-            proxy.scrollTo(session.rows[session.selection].id, anchor: .center)
+            proxy.scrollTo(session.rows[session.selection].id)
         }
     }
 }

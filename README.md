@@ -65,6 +65,7 @@ More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Direct jumps work for regular desktops 1–16. Full-screen apps are listed but are reached through Mission Control.
 - With several displays, keep the pointer on the display you want to switch.
 - Private macOS APIs may change in a future macOS release.
+- Full screen windows are not assigned to a desktop.
 
 ## Development
 

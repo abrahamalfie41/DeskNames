@@ -18,7 +18,7 @@
 - **Jump straight to any desktop** from the panel, with macOS's own slide animation.
 - **Search** desktops by name with **⌥Space**.
 - **⌥Tab desktop switcher**: hold ⌥ and press Tab to cycle through recent desktops, like ⌘Tab for apps.
-- **Create a desktop** with **⌥⇧Space** and name it right away. Remove desktops from the panel.
+- **Create a desktop** with **⌥⇧Space**, name it, and go straight to it. Remove desktops from the panel.
 - **Desktop name on switch**: a brief overlay shows where you've landed.
 - Customisable shortcuts and **Open at Login**.
 
@@ -45,7 +45,7 @@ If a jump doesn't work, open **System Settings → Keyboard → Keyboard Shortcu
 | Search desktops | **⌥Space**, type, then Return |
 | Cycle recent desktops | Hold **⌥**, press **Tab** (add Shift to go back), release **⌥** |
 | Create a desktop | **⌥⇧Space** |
-| Remove a desktop | Right-click it in the panel |
+| Remove a desktop | Hold **⌥** in the panel, point at it and click **×** (or right-click it) |
 | Change shortcuts, Open at Login, or the switch overlay | **⋯ → Settings** |
 
 ## How it works

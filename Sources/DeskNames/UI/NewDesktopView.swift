@@ -174,7 +174,12 @@ extension AppDelegate {
             self.saveDesktop(key: created.key, name: name, appearance: appearance)
             self.hideNewDesktopPopup()
             self.refresh()
-            if !self.popover.isShown { self.togglePanel() }
+            // Go straight to the new desktop. If the active display changed meanwhile, it
+            // isn't in the current list and can't be jumped to, so show the panel instead.
+            if self.desktops.contains(where: { $0.id == created.id }) {
+                self.popover.performClose(nil)
+                self.switchDesktop(created.id)
+            } else if !self.popover.isShown { self.togglePanel() }
         }
     }
 }

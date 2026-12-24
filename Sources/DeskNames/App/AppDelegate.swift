@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var searchWindow: SearchPanel?
     var searchSession: SearchSession?
     var searchKeyMonitor: Any?
+    private var optionKeyMonitor: Any?
 
     // Current state
     var desktops: [Desktop] = []
@@ -82,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings: { [weak self] in self?.openSettings() },
             add: { [weak self] in self?.addDesktop() },
             remove: { [weak self] id in self?.removeDesktop(id) },
+            removeNow: { [weak self] id in self?.removeDesktop(id, confirm: false) },
             quit: { [weak self] in self?.quit() }
         ))
 
@@ -214,7 +216,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+        watchOptionKey()
         updatePolling()
+    }
+    // Holding ⌥ reveals the × buttons, as in Mission Control. Only watched while the panel is open.
+    private func watchOptionKey() {
+        stopWatchingOptionKey()
+        panelState.optionHeld = NSEvent.modifierFlags.contains(.option)
+        optionKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            let held = event.modifierFlags.contains(.option)
+            if let self, self.panelState.optionHeld != held { self.panelState.optionHeld = held }
+            return event
+        }
+    }
+    private func stopWatchingOptionKey() {
+        if let optionKeyMonitor { NSEvent.removeMonitor(optionKeyMonitor) }
+        optionKeyMonitor = nil
+        panelState.optionHeld = false
     }
 
     // MARK: Switching
@@ -292,6 +310,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 extension AppDelegate: NSPopoverDelegate {
     func popoverDidClose(_ notification: Notification) {
         showsApps = false
+        stopWatchingOptionKey()
         updatePolling()
     }
 }

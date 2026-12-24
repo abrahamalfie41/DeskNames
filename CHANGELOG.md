@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.4
+
+### Added
+- Hold ⌥ in the panel and point at a desktop to show a × button that removes it, as in Mission Control. It removes the desktop right away; right-click and the editor still ask first.
+
+### Changed
+- After you create a desktop, DeskNames switches to it instead of opening the panel.
+
 ## 0.4.3
 
 ### Changed

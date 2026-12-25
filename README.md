@@ -4,12 +4,9 @@
 
 **Name your Mac's desktops and jump between them.** macOS only calls them "Desktop 1, 2, 3…". DeskNames is a small native menu bar app that lets you call them *Work*, *Study*, or *Music*, and get to any of them in a keystroke.
 
-<!--
-  Screenshots: add images to docs/media/ and uncomment these lines.
-  ![The DeskNames panel](docs/media/panel.png)
-  ![Searching desktops with ⌥Space](docs/media/search.png)
-  ![The ⌥Tab desktop switcher](docs/media/switcher.gif)
--->
+<p align="center">
+  <img src="docs/media/search.gif" width="760" alt="Pressing Option-Space, typing “tra”, and jumping to the Travel desktop, where its name appears briefly">
+</p>
 
 ## Features
 
@@ -23,6 +20,27 @@
 - Customisable shortcuts and **Open at Login**.
 
 No network access, no third-party code, and no need to turn off System Integrity Protection.
+
+## See it in action
+
+<table>
+  <tr>
+    <td width="36%" rowspan="2" align="center">
+      <img src="docs/media/panel.png" alt="The DeskNames panel listing six named desktops with their icons and open apps"><br>
+      <b>Every desktop at a glance</b>
+    </td>
+    <td align="center">
+      <img src="docs/media/switcher.gif" alt="Holding Option and pressing Tab to pick a recent desktop"><br>
+      <b>Flip between recent desktops</b> with ⌥Tab
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/media/create.gif" alt="Naming a new desktop Thesis, choosing its colour and icon, and landing on it"><br>
+      <b>Create a desktop</b> with ⌥⇧Space and go straight to it
+    </td>
+  </tr>
+</table>
 
 ## Install
 
@@ -89,3 +107,7 @@ Sources/DeskNames/
 Tests/DeskNamesTests/   Swift Testing suite
 tools/                  build, test, and DMG packaging scripts
 ```
+
+## License
+
+[MIT](LICENSE)

@@ -1,6 +1,12 @@
-# DeskNames
+<p align="center">
+  <img src="Resources/AppIcon.png" width="128" alt="DeskNames app icon">
+</p>
 
-[![CI](https://github.com/abrahamalfie41/DeskNames/actions/workflows/ci.yml/badge.svg)](https://github.com/abrahamalfie41/DeskNames/actions/workflows/ci.yml)
+<h1 align="center">DeskNames</h1>
+
+<p align="center">
+  <a href="https://github.com/abrahamalfie41/DeskNames/actions/workflows/ci.yml"><img src="https://github.com/abrahamalfie41/DeskNames/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
 **Name your Mac's desktops and jump between them.** macOS only calls them "Desktop 1, 2, 3…". DeskNames is a small native menu bar app that lets you call them *Work*, *Study*, or *Music*, and get to any of them in a keystroke.
 

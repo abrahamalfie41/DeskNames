@@ -54,8 +54,8 @@ struct DeskNamesHelpView: View {
                         Button("Change Switcher Shortcut…", action: openShortcutSettings).buttonStyle(.link)
                     }
                     section("Organize your spaces", icon: "square.stack.3d.up") {
-                        Text("Press \(creationShortcuts.shortcut.display) or choose New Desktop to name a new space and choose its icon and color before creating it.")
-                        Text("The pencil edits an existing desktop and offers Remove Desktop.")
+                        Text("Press \(creationShortcuts.shortcut.display) or choose New Desktop to name a new space and choose its icon and color. DeskNames creates it and takes you there.")
+                        Text("To remove a desktop, hold Option in the panel, point at it, and click ×. This removes it right away; its windows move to another desktop. The pencil edits a desktop and also offers Remove Desktop.")
                         Text("Names appear in DeskNames, not in Mission Control. Direct jumps support regular desktops 1–16; full-screen apps use Mission Control.")
                             .font(.system(size: 11)).foregroundStyle(.secondary)
                         Text("With multiple displays, keep the pointer on the display you want to switch.")

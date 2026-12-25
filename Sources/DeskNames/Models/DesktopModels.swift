@@ -76,6 +76,8 @@ final class DesktopPanelState: ObservableObject {
     @Published var switching = false
     @Published var error: String?
     @Published var canAdd = true
+    /// True while ⌥ is held with the panel open; the hovered desktop then shows a × button.
+    @Published var optionHeld = false
     /// Apps set to appear on every desktop (Dock → Options → Assign To → All Desktops).
     @Published var sharedApps: [DesktopApp] = []
     @Published var shortcutLabel = "⌥Space"

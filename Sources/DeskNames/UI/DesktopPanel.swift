@@ -18,9 +18,12 @@ struct DesktopBadge: View {
 private struct DesktopRowView: View {
     let row: DesktopPanelRow
     let busy: Bool
+    let optionHeld: Bool
     let select: () -> Void
     let edit: () -> Void
+    let remove: () -> Void
     @State private var hovering = false
+    private var showsRemove: Bool { optionHeld && hovering && row.removable && !busy }
     private var secondLine: String {
         let subtitle = row.subtitle == row.title ? "" : row.subtitle
         if row.apps.isEmpty && !row.fullscreen {
@@ -74,8 +77,29 @@ private struct DesktopRowView: View {
             RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(row.current ? row.appearance.palette.color.opacity(0.22) : .clear)
         }
+        .overlay(alignment: .topLeading) {
+            // On the badge's corner, like the close buttons in Mission Control. It sits above
+            // the row's own button, so clicking it never jumps to the desktop.
+            if showsRemove {
+                Button(action: remove) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold)).foregroundStyle(.black.opacity(0.75))
+                        .frame(width: 18, height: 18)
+                        .background(Color.white, in: Circle())
+                        // Keeps the white circle visible in light mode.
+                        .overlay(Circle().strokeBorder(.black.opacity(0.15)))
+                        .shadow(color: .black.opacity(0.25), radius: 1.5, y: 0.5)
+                        .padding(3).contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help("Remove \(row.title)")
+                .accessibilityLabel("Remove \(row.title)")
+                .transition(.opacity)
+            }
+        }
         .onHover { hovering = $0 }
         .deskAnimation(value: hovering)
+        .deskAnimation(value: showsRemove)
         .deskAnimation(value: row.current)
     }
 }
@@ -151,6 +175,7 @@ struct DesktopPanelView: View {
     let settings: () -> Void
     let add: () -> Void
     let remove: (UInt64) -> Void
+    let removeNow: (UInt64) -> Void
     let quit: () -> Void
     @State private var editing: DesktopPanelRow?
 
@@ -221,8 +246,9 @@ struct DesktopPanelView: View {
                         ScrollView {
                             LazyVStack(spacing: 4) {
                                 ForEach(model.rows) { row in
-                                    DesktopRowView(row: row, busy: model.switching,
-                                                   select: { select(row.id) }, edit: { editing = row })
+                                    DesktopRowView(row: row, busy: model.switching, optionHeld: model.optionHeld,
+                                                   select: { select(row.id) }, edit: { editing = row },
+                                                   remove: { removeNow(row.id) })
                                         .contextMenu {
                                             Button("Customize…", systemImage: "pencil") { editing = row }
                                             Button("Remove Desktop…", systemImage: "trash", role: .destructive) { remove(row.id) }
@@ -243,7 +269,7 @@ struct DesktopPanelView: View {
                             Text("Switching desktop…")
                         } else {
                             Image(systemName: "arrow.up.forward")
-                            Text("Click a desktop to jump directly")
+                            Text(model.optionHeld ? "Click × to remove a desktop" : "Click to jump · Hold ⌥ to remove")
                         }
                         Spacer(minLength: 0)
                         Text("DeskNames").foregroundStyle(.tertiary)
